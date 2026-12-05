@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import sys
 import typing as t
 
@@ -38,7 +39,7 @@ def run_command(app: Pboot, ns: t.Any) -> int:
     print(f" * Running on http://{ns.host}:{ns.port}{root_path} ({interface})")
 
     if interface == "rsgi":
-        return _run_granian(app, ns, interface)
+        return _run_server(app, ns, interface)
 
     return _run_asgi(app, ns)
 
@@ -57,18 +58,30 @@ def _import_target(ns: t.Any) -> tuple[str | None, bool]:
         return None, False
 
 
-def _granian_available() -> bool:
-    try:
-        import granian  # noqa: F401
-    except ImportError:
-        return False
-
-    return True
+_SERVER_BACKENDS = (("pboot", "Pboot"), ("granian", "Granian"))
 
 
-def _run_granian(app: Pboot, ns: t.Any, interface: str) -> int:
-    from granian import Granian
-    from granian.constants import Interfaces
+def _server_backend() -> tuple[t.Any, t.Any, t.Any] | tuple[None, None, None]:
+    """Resolve the RSGI server: the ``pboot`` fork first, upstream Granian second."""
+    for module_name, class_name in _SERVER_BACKENDS:
+        try:
+            module = importlib.import_module(module_name)
+        except ImportError:
+            continue
+
+        interfaces = importlib.import_module(f"{module_name}.constants").Interfaces
+        return module, getattr(module, class_name), interfaces
+
+    return None, None, None
+
+
+def _run_server(app: Pboot, ns: t.Any, interface: str) -> int:
+    _module, Server, Interfaces = _server_backend()
+
+    if Server is None:
+        return error(
+            'RSGI serving needs the "pboot" server: install it with "pip install pboot".'
+        )
 
     target, factory = _import_target(ns)
     workers = ns.workers or 1
@@ -76,14 +89,14 @@ def _run_granian(app: Pboot, ns: t.Any, interface: str) -> int:
 
     if target is None and (workers > 1 or reload):
         return error(
-            "Granian loads the application once per worker: pass --app module:app"
+            "The server loads the application once per worker: pass --app module:app"
             " when running with --workers or --reload."
         )
 
     # 没有导入串时（应用是进程内对象）只能单进程，用 loader 直接交出去。
     loader = (lambda _target: app) if target is None else None
 
-    server = Granian(
+    server = Server(
         target=target or "app:app",
         address=ns.host,
         port=ns.port,
@@ -105,15 +118,17 @@ def _run_granian(app: Pboot, ns: t.Any, interface: str) -> int:
 
 
 def _run_asgi(app: Pboot, ns: t.Any) -> int:
-    """ASGI serving: Granian when it is installed, uvicorn otherwise."""
-    if _granian_available():
-        return _run_granian(app, ns, "asgi")
+    """ASGI serving: the pboot/Granian server when installed, uvicorn otherwise."""
+    _module, Server, _interfaces = _server_backend()
+
+    if Server is not None:
+        return _run_server(app, ns, "asgi")
 
     try:
         import uvicorn
     except ImportError:  # pragma: no cover
         return error(
-            'Serving needs "granian" (RSGI/ASGI) or "uvicorn" (ASGI).'
+            'Serving needs the "pboot" server (RSGI/ASGI) or "uvicorn" (ASGI).'
             ' Install one with "pip install pboot[standard]".'
         )
 

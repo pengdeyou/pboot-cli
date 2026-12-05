@@ -194,7 +194,7 @@ def build_parser(app: t.Any = None, prog: str = "pboot") -> argparse.ArgumentPar
     run = subparsers.add_parser(
         "run",
         help="Run the application.",
-        description="Run the application on Granian, RSGI by default.",
+        description="Run the application on the pboot server, RSGI by default.",
         parents=[common],
     )
     run.add_argument("--host", default="127.0.0.1", help="The interface to bind to.")
@@ -206,13 +206,13 @@ def build_parser(app: t.Any = None, prog: str = "pboot") -> argparse.ArgumentPar
         "--interface",
         choices=["rsgi", "asgi"],
         default="rsgi",
-        help="Server interface: rsgi (Granian's native protocol) or asgi.",
+        help="Server interface: rsgi (native protocol) or asgi.",
     )
     run.add_argument(
         "--runtime-threads",
         type=int,
         default=1,
-        help="Granian runtime threads per worker.",
+        help="Server runtime threads per worker.",
     )
     run.add_argument(
         "--access-log",

@@ -20,8 +20,8 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
-# `pboot-web run` 默认在 Granian 上用 RSGI 接口
-rsgi = ["granian>=2.8.10"]
+# `pboot-web run` 默认用 pboot 服务器（Granian fork）的 RSGI 接口
+rsgi = ["pboot>=7.0.0"]
 # 纯 ASGI 场景下的备选服务器
 asgi = ["uvicorn[standard]>=0.30"]
 
