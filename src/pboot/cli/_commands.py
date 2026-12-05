@@ -20,12 +20,13 @@ def error(message: str) -> int:
 
 
 def run_command(app: Pboot, ns: t.Any) -> int:
-    """Run the application with an ASGI server."""
-    try:
-        import uvicorn
-    except ImportError:  # pragma: no cover
-        return error('The "uvicorn" package is required. Install it with "pip install pboot[standard]".')
+    """Run the application: RSGI on Granian unless another interface is asked for.
 
+    RSGI is the default because it is the interface pboot implements natively:
+    the request never gets wrapped in ASGI messages, and the response is a
+    single ``proto.response_*`` call.
+    """
+    interface = (getattr(ns, "interface", None) or "rsgi").lower()
     root_path = getattr(ns, "root_path", "") or ""
 
     if root_path:
@@ -34,7 +35,90 @@ def run_command(app: Pboot, ns: t.Any) -> int:
     if getattr(ns, "debug", None):
         app.debug = True
 
-    print(f" * Running on http://{ns.host}:{ns.port}{root_path}")
+    print(f" * Running on http://{ns.host}:{ns.port}{root_path} ({interface})")
+
+    if interface == "rsgi":
+        return _run_granian(app, ns, interface)
+
+    return _run_asgi(app, ns)
+
+
+def _import_target(ns: t.Any) -> tuple[str | None, bool]:
+    """The ``module:attribute`` string Granian needs, and whether it is a factory."""
+    import_string = getattr(ns, "import_name", None)
+
+    if not import_string:
+        return None, False
+
+    try:
+        return resolve_import_string(import_string)
+    except NoAppException as e:
+        print(f"Warning: {e}", file=sys.stderr)
+        return None, False
+
+
+def _granian_available() -> bool:
+    try:
+        import granian  # noqa: F401
+    except ImportError:
+        return False
+
+    return True
+
+
+def _run_granian(app: Pboot, ns: t.Any, interface: str) -> int:
+    from granian import Granian
+    from granian.constants import Interfaces
+
+    target, factory = _import_target(ns)
+    workers = ns.workers or 1
+    reload = bool(ns.reload)
+
+    if target is None and (workers > 1 or reload):
+        return error(
+            "Granian loads the application once per worker: pass --app module:app"
+            " when running with --workers or --reload."
+        )
+
+    # 没有导入串时（应用是进程内对象）只能单进程，用 loader 直接交出去。
+    loader = (lambda _target: app) if target is None else None
+
+    server = Granian(
+        target=target or "app:app",
+        address=ns.host,
+        port=ns.port,
+        interface=Interfaces.RSGI if interface == "rsgi" else Interfaces.ASGI,
+        workers=workers,
+        runtime_threads=getattr(ns, "runtime_threads", 1) or 1,
+        url_path_prefix=(getattr(ns, "root_path", "") or None),
+        reload=reload,
+        factory=factory,
+        log_access=bool(getattr(ns, "access_log", False)),
+    )
+
+    try:
+        server.serve(target_loader=loader)
+    except KeyboardInterrupt:  # pragma: no cover - 交互式中断
+        pass
+
+    return 0
+
+
+def _run_asgi(app: Pboot, ns: t.Any) -> int:
+    """ASGI serving: Granian when it is installed, uvicorn otherwise."""
+    if _granian_available():
+        return _run_granian(app, ns, "asgi")
+
+    try:
+        import uvicorn
+    except ImportError:  # pragma: no cover
+        return error(
+            'Serving needs "granian" (RSGI/ASGI) or "uvicorn" (ASGI).'
+            ' Install one with "pip install pboot[standard]".'
+        )
+
+    root_path = getattr(ns, "root_path", "") or ""
+    ns.import_name = getattr(ns, "import_name", None)
 
     if ns.reload:
         import_string = getattr(ns, "import_name", None)
@@ -47,7 +131,14 @@ def run_command(app: Pboot, ns: t.Any) -> int:
         except NoAppException as e:
             return error(str(e))
 
-        uvicorn.run(import_string, host=ns.host, port=ns.port, reload=True, workers=ns.workers, factory=is_factory)
+        uvicorn.run(
+            import_string,
+            host=ns.host,
+            port=ns.port,
+            reload=True,
+            workers=ns.workers,
+            factory=is_factory,
+        )
     else:
         uvicorn.run(app, host=ns.host, port=ns.port, workers=ns.workers)
 

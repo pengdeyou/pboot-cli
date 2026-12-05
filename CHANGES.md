@@ -1,3 +1,13 @@
+## 1.1.0
+
+-   `pboot run` serves over Granian's RSGI interface by default, matching the
+    native `__rsgi__` entry point the framework now implements. `--interface
+    asgi` keeps the ASGI path: Granian when it is installed, uvicorn otherwise.
+-   New options: `--interface {rsgi,asgi}`, `--runtime-threads` (Granian
+    runtime threads per worker) and `--access-log` (off by default).
+-   Granian loads the application per worker, so `--workers > 1` and `--reload`
+    ask for an importable `--app module:app` instead of silently ignoring it.
+
 ## 1.0.0
 
 -   The `pboot` command is rewritten on `argparse`, replacing `click`. The CLI

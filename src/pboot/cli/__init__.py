@@ -22,7 +22,7 @@ from ._app import (
 from ._commands import error, routes_command, run_command, shell_command
 from ._group import AppGroup, Command
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 __all__ = [
     "AppGroup",
@@ -193,15 +193,32 @@ def build_parser(app: t.Any = None, prog: str = "pboot") -> argparse.ArgumentPar
 
     run = subparsers.add_parser(
         "run",
-        help="Run the development server.",
-        description="Run the development server.",
+        help="Run the application.",
+        description="Run the application on Granian, RSGI by default.",
         parents=[common],
     )
     run.add_argument("--host", default="127.0.0.1", help="The interface to bind to.")
     run.add_argument("--port", type=int, default=8000, help="The port to bind to.")
     run.add_argument("--reload", action="store_true", help="Reload on code changes.")
     run.add_argument("--workers", type=int, default=None, help="Number of worker processes.")
-    run.add_argument("--root-path", default="", help="The ASGI root path the application is served from.")
+    run.add_argument("--root-path", default="", help="The URL prefix the application is served from.")
+    run.add_argument(
+        "--interface",
+        choices=["rsgi", "asgi"],
+        default="rsgi",
+        help="Server interface: rsgi (Granian's native protocol) or asgi.",
+    )
+    run.add_argument(
+        "--runtime-threads",
+        type=int,
+        default=1,
+        help="Granian runtime threads per worker.",
+    )
+    run.add_argument(
+        "--access-log",
+        action="store_true",
+        help="Log every request (off by default).",
+    )
     run.set_defaults(_builtin=run_command)
 
     routes = subparsers.add_parser(

@@ -19,6 +19,12 @@ classifiers = [
 requires-python = ">=3.11"
 dependencies = []
 
+[project.optional-dependencies]
+# `pboot run` 默认在 Granian 上用 RSGI 接口
+rsgi = ["granian>=2.8.10"]
+# 纯 ASGI 场景下的备选服务器
+asgi = ["uvicorn[standard]>=0.30"]
+
 [dependency-groups]
 dev = [
     "pytest>=9.1.1",
