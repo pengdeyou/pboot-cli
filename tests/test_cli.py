@@ -7,8 +7,8 @@ import textwrap
 
 import pytest
 
-from pboot.cli import NoAppException, load_app, main, prepare_import
-from pboot.cli.testing import CliRunner
+from pboot_web.cli import NoAppException, load_app, main, prepare_import
+from pboot_web.cli.testing import CliRunner
 
 
 @pytest.fixture
@@ -25,7 +25,7 @@ def app_module(tmp_path, monkeypatch) -> str:
     (package / "main.py").write_text(
         textwrap.dedent(
             """
-            from pboot import Pboot
+            from pboot_web import Pboot
 
             app = Pboot(__name__, flask_context=True)
 
@@ -151,7 +151,7 @@ def test_env_var_selects_app(app_module: str, monkeypatch: pytest.MonkeyPatch) -
 
 
 def test_console_entry_point_is_importable() -> None:
-    from pboot.cli import cli
+    from pboot_web.cli import cli
 
     assert cli is main
-    assert "pboot.cli" in sys.modules
+    assert "pboot_web.cli" in sys.modules

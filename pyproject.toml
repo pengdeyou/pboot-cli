@@ -1,7 +1,7 @@
 [project]
 name = "pboot-cli"
-version = "1.0.0"
-description = "The pboot command line interface, built on argparse."
+version = "2.0.0"
+description = "The pboot-web command line interface, built on argparse."
 readme = "README.md"
 license = "BSD-3-Clause"
 license-files = ["LICENSE.md"]
@@ -20,7 +20,7 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
-# `pboot run` 默认在 Granian 上用 RSGI 接口
+# `pboot-web run` 默认在 Granian 上用 RSGI 接口
 rsgi = ["granian>=2.8.10"]
 # 纯 ASGI 场景下的备选服务器
 asgi = ["uvicorn[standard]>=0.30"]
@@ -39,10 +39,10 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.version]
-path = "src/pboot/cli/__init__.py"
+path = "src/pboot_web/cli/__init__.py"
 
 [tool.hatch.build.targets.wheel]
-only-include = ["src/pboot/cli"]
+only-include = ["src/pboot_web/cli"]
 sources = ["src"]
 
 [tool.hatch.build.targets.sdist]

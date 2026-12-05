@@ -1,8 +1,8 @@
 # pboot-cli
 
-The `pboot` command line interface, built on `argparse`.
+The `pboot-web` command line interface, built on `argparse`.
 
-This distribution is what `pboot` installs so the `pboot` command exists. It
+This distribution is what `pboot-web` installs so the `pboot-web` command exists. It
 has no runtime dependencies of its own: `argparse`, `importlib` and `inspect`
 from the standard library are all it uses to parse arguments, find the
 application and dispatch a command.
@@ -10,7 +10,7 @@ application and dispatch a command.
 ## Commands
 
 ```
-pboot [--app MODULE:ATTR] [--debug] COMMAND
+pboot-web [--app MODULE:ATTR] [--debug] COMMAND
 ```
 
 - `run` — serve the application with uvicorn (`--host`, `--port`, `--reload`,
@@ -44,12 +44,12 @@ arguments. Commands run inside the application context by default.
 
 ## Testing
 
-`pboot.cli.testing.CliRunner` runs a command in-process and captures its
+`pboot_web.cli.testing.CliRunner` runs a command in-process and captures its
 output, so no third-party test runner is needed:
 
 ```python
-from pboot.cli import main
-from pboot.cli.testing import CliRunner
+from pboot_web.cli import main
+from pboot_web.cli.testing import CliRunner
 
 result = CliRunner().invoke(main, ["--app", "myapp:app", "routes"])
 assert result.exit_code == 0
