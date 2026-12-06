@@ -7,8 +7,10 @@ import os
 import sys
 import typing as t
 
+from pboot.cli._web import web_module
+
 if t.TYPE_CHECKING:  # pragma: no cover
-    from pboot.core.app import Pboot
+    from pboot.web.app import Pboot
 
 
 class NoAppException(Exception):
@@ -23,9 +25,7 @@ def _app_class() -> type:
     This distribution deliberately does not depend on pboot at import time:
     pboot depends on it, and both live in the same ``pboot`` namespace.
     """
-    from pboot.core.app import Pboot
-
-    return Pboot
+    return web_module('app').Pboot
 
 
 def find_best_app(module: t.Any) -> Pboot:

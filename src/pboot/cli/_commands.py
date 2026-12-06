@@ -6,10 +6,12 @@ import importlib
 import sys
 import typing as t
 
+from pboot.cli._web import web_module
+
 from ._app import NoAppException, resolve_import_string
 
 if t.TYPE_CHECKING:  # pragma: no cover
-    from pboot.core.app import Pboot
+    Pboot = web_module('app').Pboot
 
 __all__ = ["error", "run_command", "routes_command", "shell_command"]
 
@@ -162,7 +164,7 @@ def _run_asgi(app: Pboot, ns: t.Any) -> int:
 
 def routes_command(app: Pboot, ns: t.Any) -> int:
     """Print the registered routes."""
-    from pboot.core.routing import iter_route_contexts
+    iter_route_contexts = web_module('routing').iter_route_contexts
 
     rows: list[tuple[str, str, str]] = []
 

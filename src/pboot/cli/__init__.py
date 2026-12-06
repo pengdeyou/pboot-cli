@@ -8,6 +8,8 @@ import os
 import sys
 import typing as t
 
+from pboot.cli._web import web_module
+
 from ._app import (
     NoAppException,
     ensure_cwd_importable,
@@ -87,7 +89,7 @@ class ScriptInfo:
 
     def load_dotenv(self) -> bool:
         """Load the ``.env`` file."""
-        from pboot.core.helpers import get_load_dotenv
+        get_load_dotenv = web_module('helpers').get_load_dotenv
 
         if not get_load_dotenv():
             return False
@@ -114,7 +116,7 @@ def load_dotenv(path: str | os.PathLike[str] | None = None, stream: t.IO[str] | 
 def get_version() -> str:
     """Return the version of the framework the CLI ships with."""
     try:
-        from pboot.core._internal.version import __version__
+        __version__ = web_module('_internal.version').__version__
     except Exception:  # pragma: no cover
         try:
             from importlib.metadata import version
