@@ -87,7 +87,7 @@ class ScriptInfo:
 
     def load_dotenv(self) -> bool:
         """Load the ``.env`` file."""
-        from pboot_web.core.helpers import get_load_dotenv
+        from pboot.core.helpers import get_load_dotenv
 
         if not get_load_dotenv():
             return False
@@ -114,7 +114,7 @@ def load_dotenv(path: str | os.PathLike[str] | None = None, stream: t.IO[str] | 
 def get_version() -> str:
     """Return the version of the framework the CLI ships with."""
     try:
-        from pboot_web.core._internal.version import __version__
+        from pboot.core._internal.version import __version__
     except Exception:  # pragma: no cover
         try:
             from importlib.metadata import version

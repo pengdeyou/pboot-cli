@@ -1,6 +1,6 @@
 ## 2.0.0
 
-- Documentation and command renamed: the CLI is ``pboot-web`` (``pboot`` is the server package), importing ``pboot_web.cli``.
+- Documentation and command renamed: the CLI is ``pboot-web`` (``pboot`` is the server package), importing ``pboot.cli``.
 
 ## 1.1.0
 
@@ -20,6 +20,6 @@
 -   `AppGroup` keeps the `@app.cli.command` / `@app.cli.command("name")` API.
     Commands whose signature has `argv` (or `*args`) receive the arguments
     argparse did not consume; others take none.
--   `pboot_web.cli.testing.CliRunner` replaces `click.testing.CliRunner` in
+-   `pboot.cli.testing.CliRunner` replaces `click.testing.CliRunner` in
     `PbootCliRunner`, returning an object with `exit_code`, `output` and
     `exception`.

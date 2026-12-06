@@ -8,7 +8,7 @@ import sys
 import typing as t
 
 if t.TYPE_CHECKING:  # pragma: no cover
-    from pboot_web.core.app import Pboot
+    from pboot.core.app import Pboot
 
 
 class NoAppException(Exception):
@@ -23,7 +23,7 @@ def _app_class() -> type:
     This distribution deliberately does not depend on pboot at import time:
     pboot depends on it, and both live in the same ``pboot`` namespace.
     """
-    from pboot_web.core.app import Pboot
+    from pboot.core.app import Pboot
 
     return Pboot
 

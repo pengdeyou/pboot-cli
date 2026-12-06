@@ -44,12 +44,12 @@ arguments. Commands run inside the application context by default.
 
 ## Testing
 
-`pboot_web.cli.testing.CliRunner` runs a command in-process and captures its
+`pboot.cli.testing.CliRunner` runs a command in-process and captures its
 output, so no third-party test runner is needed:
 
 ```python
-from pboot_web.cli import main
-from pboot_web.cli.testing import CliRunner
+from pboot.cli import main
+from pboot.cli.testing import CliRunner
 
 result = CliRunner().invoke(main, ["--app", "myapp:app", "routes"])
 assert result.exit_code == 0
