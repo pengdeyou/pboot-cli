@@ -1,0 +1,53 @@
+[project]
+name = "pboot-cli"
+version = "2.0.0"
+description = "The pboot-web command line interface, built on argparse."
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE.md"]
+maintainers = [{name = "pboot-org"}]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: User Interfaces",
+    "Typing :: Typed",
+]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+# `pboot-web run` 默认用 pboot 服务器的 RSGI 接口
+rsgi = ["pboot>=7.0.0"]
+# 纯 ASGI 场景下的备选服务器
+asgi = ["uvicorn[standard]>=0.30"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
+
+[project.urls]
+Source = "https://gitee.com/pboot-org/pboot-cli"
+Homepage = "https://gitee.com/pboot-org/pboot"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/pboot/cli/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["src/pboot/cli"]
+sources = ["src"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "CHANGES.md", "LICENSE.md", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
