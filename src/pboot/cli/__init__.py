@@ -24,7 +24,7 @@ from ._app import (
 from ._commands import error, routes_command, run_command, shell_command
 from ._group import AppGroup, Command
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 
 __all__ = [
     "AppGroup",
@@ -206,9 +206,12 @@ def build_parser(app: t.Any = None, prog: str = "pboot") -> argparse.ArgumentPar
     run.add_argument("--root-path", default="", help="The URL prefix the application is served from.")
     run.add_argument(
         "--interface",
-        choices=["rsgi", "asgi"],
+        choices=["rsgi", "asgi", "wsgi"],
         default="rsgi",
-        help="Server interface: rsgi (native protocol) or asgi.",
+        help=(
+            "Server interface: rsgi (native protocol), asgi, or wsgi"
+            " (a WSGI adapter for gunicorn sync / waitress style deployments)."
+        ),
     )
     run.add_argument(
         "--runtime-threads",

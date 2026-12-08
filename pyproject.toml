@@ -1,6 +1,6 @@
 [project]
 name = "pboot-cli"
-version = "2.0.2"
+version = "2.1.0"
 description = "The pboot-web command line interface, built on argparse."
 readme = "README.md"
 license = "BSD-3-Clause"

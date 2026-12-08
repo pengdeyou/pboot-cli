@@ -43,6 +43,9 @@ def run_command(app: Pboot, ns: t.Any) -> int:
     if interface == "rsgi":
         return _run_server(app, ns, interface)
 
+    if interface == "wsgi":
+        return _run_wsgi(app, ns)
+
     return _run_asgi(app, ns)
 
 
@@ -128,6 +131,55 @@ def _run_server(app: Pboot, ns: t.Any, interface: str) -> int:
         server.serve(target_loader=loader)
     except KeyboardInterrupt:  # pragma: no cover - 交互式中断
         pass
+
+    return 0
+
+
+def _run_wsgi(app: Pboot, ns: t.Any) -> int:
+    """WSGI 接口：把应用包成 PEP 3333 可调用对象，交给标准库的线程化服务器。
+
+    生产上应该用 gunicorn 的 sync worker 或 waitress（``gunicorn -w 4 wsgi:application``），
+    这条命令只负责让 ``run --interface wsgi`` 本地能起、行为和文档一致。
+    """
+    workers = getattr(ns, "workers", None)
+    if workers and workers > 1:
+        return error(
+            "The WSGI dev server runs a single process: use gunicorn or waitress"
+            " for multiple workers."
+        )
+
+    if getattr(ns, "reload", False):
+        return error("--reload is not supported with --interface wsgi.")
+
+    from socketserver import ThreadingMixIn
+    from wsgiref.simple_server import WSGIRequestHandler, WSGIServer, make_server
+
+    try:
+        wsgi_module = t.cast(t.Any, web_module("wsgi"))
+        adapter = wsgi_module.wsgi_app(app)
+    except (ImportError, AttributeError):
+        return error(
+            'The installed pboot-web has no WSGI adapter: upgrade to pboot-web >= 7.2.'
+        )
+
+    access_log = bool(getattr(ns, "access_log", False))
+
+    class Server(ThreadingMixIn, WSGIServer):
+        daemon_threads = True
+
+    class Handler(WSGIRequestHandler):
+        def log_message(self, format: str, *args: t.Any) -> None:
+            if access_log:
+                super().log_message(format, *args)
+
+    httpd = make_server(ns.host, ns.port, adapter, server_class=Server, handler_class=Handler)
+
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:  # pragma: no cover - 交互式中断
+        pass
+    finally:
+        httpd.server_close()
 
     return 0
 

@@ -93,6 +93,34 @@ def test_app_option_after_subcommand(runner: CliRunner, app_module: str) -> None
     assert "index" in result.output
 
 
+def test_run_interface_accepts_wsgi(runner: CliRunner, app_module: str, monkeypatch) -> None:
+    """``--interface wsgi`` 必须走到 WSGI 分支，而不是悄悄退回 ASGI。"""
+    from pboot.cli import _commands
+
+    calls: list[str] = []
+    monkeypatch.setattr(_commands, "_run_wsgi", lambda app, ns: calls.append("wsgi") or 0)
+
+    result = runner.invoke(main, ["--app", app_module, "run", "--interface", "wsgi"])
+
+    assert result.exit_code == 0, result.output
+    assert calls == ["wsgi"]
+
+
+def test_run_wsgi_rejects_multiple_workers(runner: CliRunner, app_module: str) -> None:
+    result = runner.invoke(
+        main, ["--app", app_module, "run", "--interface", "wsgi", "--workers", "4"]
+    )
+
+    assert result.exit_code == 1
+    assert "single process" in result.output
+
+
+def test_run_rejects_unknown_interface(runner: CliRunner, app_module: str) -> None:
+    result = runner.invoke(main, ["--app", app_module, "run", "--interface", "fcgi"])
+
+    assert result.exit_code != 0
+
+
 def test_missing_app_is_reported(runner: CliRunner) -> None:
     result = runner.invoke(main, ["routes"])
     assert result.exit_code == 1
